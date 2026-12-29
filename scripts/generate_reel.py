@@ -117,7 +117,7 @@ def main():
         filters.append(
             f"[{i}:v]scale=720:1280,"
             f"zoompan=z='min(zoom+0.0005,1.05)':"
-            f"d=240:s=720x1280:fps=24,"
+            f"d=1:s=720x1280:fps=24,"
             f"setsar=1[v{i}]"
         )
 

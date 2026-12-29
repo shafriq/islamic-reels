@@ -1,0 +1,63 @@
+
+name: Render Islamic Motivation Reel
+
+on:
+  workflow_dispatch:
+    inputs:
+      verse_ref:
+        description: "Quran verse reference"
+        required: true
+        default: "94:6"
+      tts_voice:
+        description: "Voice"
+        required: true
+        default: "en-US-AriaNeural"
+      ambient_mode:
+        description: "Ambient mode"
+        required: true
+        default: "pad"
+      ambient_volume:
+        description: "Ambient volume"
+        required: true
+        default: "0.22"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate Reel
+        run: |
+          python scripts/generate_reel.py \
+            --verse_ref "${{ inputs.verse_ref }}" \
+            --tts_voice "${{ inputs.tts_voice }}" \
+            --ambient_mode "${{ inputs.ambient_mode }}" \
+            --ambient_volume "${{ inputs.ambient_volume }}"
+
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: islamic-reel-94-6
+          path: renders/reel_final.mp4
+          if-no-files-found: error
